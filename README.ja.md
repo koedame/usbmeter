@@ -18,7 +18,7 @@
 ![11 languages](https://img.shields.io/badge/languages-11-1f5fbf)
 ![License: MIT](https://img.shields.io/badge/license-MIT-1f5fbf)
 
-[使い方](#使い方) · [コマンドライン版](#コマンドライン版) · [ライセンス](#ライセンス)
+[使い方](#使い方) · [コマンドライン版](#コマンドライン版) · [プライバシー](#プライバシー) · [ライセンス](#ライセンス)
 
 </div>
 
@@ -36,7 +36,7 @@ Bluetooth 対応の USB テスター（J7-C・ATorch UD18・AT24 など）の値
   1 つの ZIP にします。Claude や ChatGPT に渡して日本語で質問すれば、説明なしで分析が始まります
   （README は英語で書かれています）。同じ内容の Claude 用スキルも `skills/usbmeter-analysis` にあります
 - Bluetooth の一覧にはメーターだけが並びます
-- 値はブラウザの中だけで扱い、どこにも送りません
+- 値はブラウザの中だけで扱い、どこにも送りません（ページを配信する事業者には、読み込んだときの IP アドレスが見えます。[プライバシー](#プライバシー)）
 
 ## 使い方
 
@@ -71,6 +71,15 @@ usbmeter record --out readings.csv    # Ctrl+C か SIGTERM まで記録する
 
 入れ方（Rust でビルドします）と、バックグラウンドで回す設定（Linux の systemd・macOS の launchd・
 Windows のタスク スケジューラ）は、英語の README の節 [“Command line”](README.md#command-line-record-without-a-browser-tab) にあります。
+
+## プライバシー
+
+すべてブラウザの中で動きます。測った値はページを開いている間だけメモリに置き、どこにも送りません。
+Cookie も解析も広告もなく、ページがブラウザに保存するものもありません（選んだ言語はアドレスの `?lang=` に残ります）。
+サイトのヘッダーは、ほかのオリジンのスクリプトと、ほかのオリジンへの接続を禁じていて、テストで固定しています
+（`public/_headers`・`src/security-headers.test.ts`）。
+
+どのウェブサイトでも同じですが、ページはホスティング事業者から配信されるので、読み込んだときの IP アドレスは事業者に見えます。
 
 ## ライセンス
 
