@@ -2,11 +2,14 @@ version: 2
 
 # Minor and patch updates come as one pull request a week, major ones one per dependency.
 # Security updates are not grouped: each alert gets its own pull request right away.
+# A version published less than 7 days ago is not proposed (cooldown); security updates ignore it.
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       # The init and analyze steps of CodeQL must run the same version, so a
       # pull request that bumps only one of them fails the scan.
@@ -16,6 +19,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       npm-minor-patch:
         update-types: ["minor", "patch"]
@@ -26,6 +31,8 @@ updates:
     directory: "/cli"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       cargo-minor-patch:
         update-types: ["minor", "patch"]
