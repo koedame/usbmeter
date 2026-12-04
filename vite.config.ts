@@ -36,11 +36,35 @@ function siteFiles(siteUrl: string): Plugin {
   };
 }
 
+/**
+ * The page is built by src/main.ts: the panels, the language list, the translated texts and the
+ * notice for a browser without Web Bluetooth all appear when it runs. Painted before that, the
+ * page jumps as they arrive (a layout shift score of 0.55), and the same markup written out in
+ * index.html would have to be kept in step with the code by hand. The module script therefore
+ * blocks the first paint (blocking="render"), so the first frame is the finished page. Vite
+ * does not keep the attribute from index.html, so it is added to the built tag here. Browsers
+ * that do not know the attribute paint early, as before.
+ */
+export function renderBlockingScript(): Plugin {
+  return {
+    name: "render-blocking-script",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        const tag = /<script type="module"[^>]* src="[^"]+"[^>]*>/;
+        if (!tag.test(html))
+          throw new Error("render-blocking-script: no module script in index.html");
+        return html.replace(tag, (whole) => whole.replace(/>$/, ' blocking="render">'));
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const siteUrl = loadEnv(mode, process.cwd(), "VITE_").VITE_SITE_URL;
   if (!siteUrl) throw new Error("VITE_SITE_URL is not set (see .env)");
   return {
-    plugins: [siteFiles(siteUrl.replace(/\/$/, ""))],
+    plugins: [siteFiles(siteUrl.replace(/\/$/, "")), renderBlockingScript()],
     build: {
       // Vite would prepend its modulepreload polyfill (MIT code that needs a copyright notice
       // when shipped). There is a single module and no preloading, so it is switched off.
