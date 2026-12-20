@@ -138,6 +138,7 @@ async fn record(
     out: Option<String>,
     mut shutdown: watch::Receiver<bool>,
 ) -> meter::Result<()> {
+    let new_file = out.is_none();
     let out = out.unwrap_or_else(|| {
         format!(
             "usbmeter-{}.csv",
@@ -151,7 +152,12 @@ async fn record(
     });
     let to_terminal = std::io::stdout().is_terminal();
     let live = std::io::stderr().is_terminal() && !(out == "-" && to_terminal);
-    let mut sink = Sink::open(&out, live).map_err(|e| format!("cannot open {out}: {e}"))?;
+    let opened = if new_file {
+        Sink::create(&out, live)
+    } else {
+        Sink::open(&out, live)
+    };
+    let mut sink = opened.map_err(|e| format!("cannot open {out}: {e}"))?;
 
     let adapter = meter::adapter().await?;
     let mut events = meter::events(&adapter).await?;

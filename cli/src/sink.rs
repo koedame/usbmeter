@@ -57,6 +57,13 @@ impl Sink {
         Ok(Self::new(out, live))
     }
 
+    pub fn create(path: &str, live: bool) -> io::Result<Self> {
+        let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+        file.write_all(format!("{}\n", csv::HEADER).as_bytes())?;
+        file.flush()?;
+        Ok(Self::new(Box::new(file), live))
+    }
+
     pub fn new(out: Box<dyn Write + Send>, live: bool) -> Self {
         Self {
             out,
@@ -180,6 +187,41 @@ mod tests {
         assert_eq!(text.lines().count(), 3);
         assert!(text.ends_with('\n'));
         std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn when_a_new_file_is_asked_for_writes_the_header_before_the_first_row() {
+        let path = temp("create");
+        let mut sink = Sink::create(&path, false).unwrap();
+        sink.record(&reading()).unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert_eq!(text.lines().next(), Some(csv::HEADER));
+        assert_eq!(text.lines().count(), 2);
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn when_a_new_file_is_asked_for_and_the_name_is_taken_leaves_the_file_there_as_it_was() {
+        let path = temp("taken");
+        std::fs::write(&path, "kept").unwrap();
+        let error = Sink::create(&path, false).err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "kept");
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn when_a_new_file_is_asked_for_and_the_name_is_a_link_leaves_what_it_points_to_as_it_was() {
+        let path = temp("link");
+        let target = temp("link-target");
+        std::fs::write(&target, "kept").unwrap();
+        std::os::unix::fs::symlink(&target, &path).unwrap();
+        let error = Sink::create(&path, false).err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "kept");
+        std::fs::remove_file(&path).unwrap();
+        std::fs::remove_file(&target).unwrap();
     }
 
     #[test]
