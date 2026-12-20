@@ -21,14 +21,14 @@
     "deploy": "pnpm check && wrangler deploy"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@types/web-bluetooth": "^0.0.22",
-    "fflate": "0.8.3",
-    "playwright": "1.65.2",
+    "fflate": "0.8.4",
+    "playwright": "1.66.0",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2",
-    "wrangler": "4.171.0"
+    "wrangler": "4.173.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
