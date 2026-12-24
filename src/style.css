@@ -188,13 +188,13 @@ a {
   cursor: pointer;
 }
 
-.button:hover:not(:disabled) {
-  border-color: var(--text-2);
-}
-
 .button:disabled {
   color: var(--muted);
   cursor: not-allowed;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--text-2);
 }
 
 .button[hidden] {
@@ -259,7 +259,7 @@ a {
   cursor: pointer;
 }
 
-.language select:hover {
+.language select:where(:hover) {
   border-color: var(--text-2);
 }
 
