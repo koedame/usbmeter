@@ -4,14 +4,7 @@ import { t } from "./i18n.ts";
 import type { MeterKind, Reading } from "./protocol.ts";
 
 export type MetricId =
-  | "voltage"
-  | "current"
-  | "power"
-  | "temperature"
-  | "dplus"
-  | "dminus"
-  | "frequency"
-  | "pf";
+  "voltage" | "current" | "power" | "temperature" | "dplus" | "dminus" | "frequency" | "pf";
 
 export interface Metric {
   id: MetricId;
