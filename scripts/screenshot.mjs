@@ -568,6 +568,24 @@ for (const screen of SCREENS) {
   )
     fail(`the skill download holds ${JSON.stringify(Object.keys(skillFiles))}`);
 
+  // One click on the top bar opens how to add the skill, and Copy puts the command on the clipboard
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // a window too narrow for one more link in the top bar has Help instead
+  const narrow = screen.viewport.width >= 900 && screen.viewport.width < 1200;
+  await page.getByRole("link", { name: narrow ? "Help" : "AI skill" }).click();
+  if (narrow) await page.locator("#ai-skill").scrollIntoViewIfNeeded();
+  const command = page.locator("#skill-command");
+  const shown = await command.boundingBox();
+  if (!shown || shown.y < 0 || shown.y + shown.height > screen.viewport.height)
+    fail(`after "AI skill" the command to add the skill is not in the window (${shown?.y})`);
+  await page.screenshot({ path: join(OUT, `${screen.name}-skill.png`) });
+  await page.getByRole("button", { name: "Copy", exact: true }).click();
+  await page.getByRole("button", { name: "Copied" }).waitFor();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  if (copied !== "npx skills add koedame/usbmeter") fail(`Copy put "${copied}" on the clipboard`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+
   // The cursor: pointing at one plot shows every quantity at that moment, and the plot under
   // the pointer, alone, writes the value at the pointer's height on its y-axis
   const current = page.getByRole("img", { name: "Current over time" });

@@ -43,6 +43,8 @@ const ui = {
   exportCancel: element<HTMLButtonElement>("export-cancel"),
   exportDownload: element<HTMLButtonElement>("export-download"),
   skill: element<HTMLButtonElement>("skill"),
+  skillCommand: element("skill-command"),
+  skillCopy: element<HTMLButtonElement>("skill-copy"),
   clear: element<HTMLButtonElement>("clear"),
   language: element<HTMLSelectElement>("language"),
   range: element("range"),
@@ -307,6 +309,19 @@ ui.exportDownload.addEventListener("click", downloadExport);
 ui.skill.addEventListener("click", () =>
   save(new Blob([skillArchive()], { type: "application/zip" }), "usbmeter-analysis.zip"),
 );
+ui.skillCopy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(ui.skillCommand.textContent ?? "");
+  } catch {
+    // without the clipboard, leave the command selected so that it can be copied by hand
+    getSelection()?.selectAllChildren(ui.skillCommand);
+    return;
+  }
+  ui.skillCopy.textContent = t("help.skill.copied");
+  setTimeout(() => {
+    ui.skillCopy.textContent = t("help.skill.copy");
+  }, 2000);
+});
 ui.clear.addEventListener("click", () => {
   if (!window.confirm(t("action.clearConfirm"))) return;
   forgetRecording();

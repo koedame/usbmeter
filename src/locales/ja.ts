@@ -7,6 +7,7 @@ export const ja: Messages = {
   "top.connect": "メーターに接続",
   "top.demo": "デモを試す",
   "top.disconnect": "切断",
+  "top.skill": "AI スキル",
   "top.help": "ヘルプ",
   "top.language": "言語",
 
@@ -103,8 +104,13 @@ export const ja: Messages = {
     "README は英語で書かれています。日本語で質問すれば、アシスタントは日本語で答えます。",
   "help.ai.private":
     "この場合も、このページからは何も送信されません。ファイルが届くのは、自分で渡した先だけです。",
-  "help.ai.skill":
-    "Claude 向けには、同じガイドを収めたスキルもあります。これがあれば、CSV だけを渡したときでも Claude がガイドを参照できます。<download>Claude スキルをダウンロード</download>して、その ZIP を Claude に追加してください（<how>スキルの追加方法</how>）。",
+  "help.skill.title": "AI アシスタント向けの分析スキル",
+  "help.skill.about":
+    "同じガイドはスキルとしても使えます。追加しておくと、CSV だけを渡したときでもアシスタントがガイドを参照できます。Claude Code、Codex、Cursor などのコーディングエージェントには、次のコマンドで追加します（Node.js が必要です）。",
+  "help.skill.copy": "コピー",
+  "help.skill.copied": "コピーしました",
+  "help.skill.more":
+    "<source>GitHub で SKILL.md を読む</source>。Web 版やアプリの Claude には、<download>Claude スキルをダウンロード</download>して、その ZIP を追加してください（<how>スキルの追加方法</how>）。",
 
   "help.meters.title": "対応メーター",
   "help.meters.meter": "メーター",

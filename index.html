@@ -60,6 +60,7 @@
         <button type="button" class="button" id="disconnect" data-i18n="top.disconnect" hidden>
           Disconnect
         </button>
+        <a class="button button--quiet topbar__skill" href="#ai-skill" data-i18n="top.skill">AI skill</a>
         <a class="button button--quiet" href="#about-title" data-i18n="top.help">Help</a>
         <label class="language">
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
@@ -218,10 +219,20 @@
         <p data-i18n="help.ai.private">
           The page still sends nothing anywhere. The file goes only where you put it.
         </p>
-        <p data-i18n="help.ai.skill">
-          For Claude there is also a skill with the same guide, so Claude has it at hand even when
-          it gets only the CSV.
-          <button type="button" class="link" id="skill" data-slot="download">Download the Claude
+        <h3 id="ai-skill" data-i18n="help.skill.title">Analysis skill for AI assistants</h3>
+        <p data-i18n="help.skill.about">
+          The same guide is also a skill, so an assistant has it at hand even when it gets only the
+          CSV. For Claude Code, Codex, Cursor and other coding agents, add it with this command
+          (needs Node.js):
+        </p>
+        <div class="command">
+          <code id="skill-command">npx skills add koedame/usbmeter</code>
+          <button type="button" class="button" id="skill-copy" data-i18n="help.skill.copy">Copy</button>
+        </div>
+        <p data-i18n="help.skill.more">
+          <a data-slot="source" href="https://github.com/koedame/usbmeter/blob/main/skills/usbmeter-analysis/SKILL.md">Read
+          SKILL.md on GitHub</a>. For Claude on the web or in the app,
+          <button type="button" class="link" id="skill" data-slot="download">download the Claude
           skill</button> and add that ZIP to Claude
           (<a data-slot="how" href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">how
           to add a skill</a>).

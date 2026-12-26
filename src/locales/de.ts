@@ -7,6 +7,7 @@ export const de: Messages = {
   "top.connect": "Messgerät verbinden",
   "top.demo": "Demo ausprobieren",
   "top.disconnect": "Trennen",
+  "top.skill": "KI-Skill",
   "top.help": "Hilfe",
   "top.language": "Sprache",
 
@@ -107,8 +108,13 @@ export const de: Messages = {
     "Die README-Datei ist auf Englisch verfasst. Fragen Sie in Ihrer eigenen Sprache, dann antwortet der Assistent auch in dieser Sprache.",
   "help.ai.private":
     "Auch dabei sendet die Seite nichts nach außen. Die Datei gelangt nur dorthin, wohin Sie sie selbst weitergeben.",
-  "help.ai.skill":
-    "Für Claude gibt es außerdem einen Skill mit derselben Anleitung, damit Claude sie auch dann zur Hand hat, wenn nur die CSV-Datei vorliegt. <download>Laden Sie den Claude-Skill herunter</download> und fügen Sie diese ZIP-Datei in Claude hinzu (<how>so fügen Sie einen Skill hinzu</how>).",
+  "help.skill.title": "Auswertungs-Skill für KI-Assistenten",
+  "help.skill.about":
+    "Dieselbe Anleitung gibt es auch als Skill, damit ein Assistent sie auch dann zur Hand hat, wenn nur die CSV-Datei vorliegt. In Claude Code, Codex, Cursor und anderen Coding-Agenten fügen Sie ihn mit diesem Befehl hinzu (Node.js erforderlich):",
+  "help.skill.copy": "Kopieren",
+  "help.skill.copied": "Kopiert",
+  "help.skill.more":
+    "<source>SKILL.md auf GitHub lesen</source>. Für Claude im Web oder in der App <download>laden Sie den Claude-Skill herunter</download> und fügen diese ZIP-Datei in Claude hinzu (<how>so fügen Sie einen Skill hinzu</how>).",
 
   "help.meters.title": "Unterstützte Messgeräte",
   "help.meters.meter": "Messgerät",

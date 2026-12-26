@@ -7,6 +7,7 @@ export const zhHans: Messages = {
   "top.connect": "连接测试仪",
   "top.demo": "体验演示",
   "top.disconnect": "断开连接",
+  "top.skill": "AI 技能",
   "top.help": "帮助",
   "top.language": "语言",
 
@@ -98,8 +99,13 @@ export const zhHans: Messages = {
     "点击<b>导出给 AI</b>，即可下载一个包含两个文件的 ZIP：CSV 格式的读数，以及一份 README。README 会告诉 AI 助手记录了什么、每一列的含义、这类测试仪能测什么和不能测什么，以及如何分析您所做的这类测试：充电过程、充电器、充电宝、数据线，或设备的功耗。把这个 ZIP 交给 Claude、ChatGPT 或其他助手，然后提出您的问题，例如充电用了多长时间、充电器的电压是否保持稳定，或者充电宝实际能输出多少电量。如果助手不接受 ZIP 文件，请将其解压，再把两个文件都交给它。",
   "help.ai.language": "README 是用英文写的。用您自己的语言提问，助手也会用这种语言回答。",
   "help.ai.private": "本页面依然不会向任何地方发送任何数据。文件的去向完全由您决定。",
-  "help.ai.skill":
-    "此外，还有一个面向 Claude 的技能，内含同一份指南，这样 Claude 即使只拿到 CSV 也能随时参考。<download>下载 Claude 技能</download>，并将该 ZIP 添加到 Claude（<how>如何添加技能</how>）。",
+  "help.skill.title": "面向 AI 助手的分析技能",
+  "help.skill.about":
+    "这份指南也以技能的形式提供，这样助手即使只拿到 CSV 也能随时参考。在 Claude Code、Codex、Cursor 等编程智能体中，用以下命令添加（需要 Node.js）：",
+  "help.skill.copy": "复制",
+  "help.skill.copied": "已复制",
+  "help.skill.more":
+    "<source>在 GitHub 上阅读 SKILL.md</source>。网页版或应用版 Claude，请<download>下载 Claude 技能</download>，并将该 ZIP 添加到 Claude（<how>如何添加技能</how>）。",
 
   "help.meters.title": "支持的测试仪",
   "help.meters.meter": "测试仪",

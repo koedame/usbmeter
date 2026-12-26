@@ -7,6 +7,7 @@ export const zhHant: Messages = {
   "top.connect": "連線到測試儀",
   "top.demo": "試用示範模式",
   "top.disconnect": "中斷連線",
+  "top.skill": "AI 技能",
   "top.help": "說明",
   "top.language": "語言",
 
@@ -99,8 +100,13 @@ export const zhHant: Messages = {
     "「<b>匯出給 AI</b>」會下載一個 ZIP，內含兩個檔案：CSV 格式的讀數，以及一份 README，用來告訴 AI 助理記錄了什麼、每個欄位代表什麼、這類測試儀能測量和不能測量什麼，以及該如何分析你所做的測試類型：充電過程、充電器、行動電源、傳輸線，或裝置的功耗。將 ZIP 交給 Claude、ChatGPT 或其他 AI 助理，再提出你的問題，例如充電花了多久、充電器的電壓是否穩定，或行動電源實際能輸出多少電量。如果 AI 助理不接受 ZIP 檔，請先解壓縮，再把兩個檔案都交給它。",
   "help.ai.language": "README 以英文撰寫。用你自己的語言提問，AI 助理就會用同樣的語言回答。",
   "help.ai.private": "本頁面依然不會將任何資料傳送到任何地方。檔案要交給誰，完全由你決定。",
-  "help.ai.skill":
-    "另外還有專供 Claude 使用的技能，內含相同的指南，因此 Claude 即使只拿到 CSV 也能參考。<download>下載 Claude 技能</download>，然後將該 ZIP 加入 Claude（<how>如何新增技能</how>）。",
+  "help.skill.title": "供 AI 助理使用的分析技能",
+  "help.skill.about":
+    "這份指南也以技能的形式提供，這樣 AI 助理即使只拿到 CSV 也能參考。在 Claude Code、Codex、Cursor 等程式開發代理中，用以下指令新增（需要 Node.js）：",
+  "help.skill.copy": "複製",
+  "help.skill.copied": "已複製",
+  "help.skill.more":
+    "<source>在 GitHub 上閱讀 SKILL.md</source>。網頁版或應用程式版 Claude，請<download>下載 Claude 技能</download>，然後將該 ZIP 加入 Claude（<how>如何新增技能</how>）。",
 
   "help.meters.title": "支援的測試儀",
   "help.meters.meter": "測試儀",

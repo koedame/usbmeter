@@ -22,6 +22,8 @@ function siteFiles(siteUrl: string): Plugin {
 
 > A web page that shows live voltage, current, power and capacity from a Bluetooth USB tester (ATorch UD18, AT24, J7-C and similar meters) in the browser, with graphs, CSV export and an export made for AI analysis. It runs entirely in the browser, sends no data anywhere and needs no account.
 
+Skill for AI assistants that analyses a recording: \`npx skills add koedame/usbmeter\` ([SKILL.md](https://github.com/koedame/usbmeter/blob/main/skills/usbmeter-analysis/SKILL.md)).
+
 ## Pages
 
 - [USB Meter Web](${siteUrl}/): the tool itself (needs Chrome or Edge for Web Bluetooth)
