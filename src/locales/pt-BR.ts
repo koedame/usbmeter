@@ -7,6 +7,7 @@ export const ptBR: Messages = {
   "top.connect": "Conectar ao medidor",
   "top.demo": "Ver demonstração",
   "top.disconnect": "Desconectar",
+  "top.skill": "Skill de IA",
   "top.help": "Ajuda",
   "top.language": "Idioma",
 
@@ -104,8 +105,13 @@ export const ptBR: Messages = {
     "O README está escrito em inglês. Pergunte no seu idioma e o assistente responderá nele.",
   "help.ai.private":
     "A página continua sem enviar nada para lugar nenhum. O arquivo só vai para onde você o levar.",
-  "help.ai.skill":
-    "Para o Claude, também há uma skill com o mesmo guia, para que ele o tenha à mão mesmo quando receber só o CSV. <download>Baixe a skill do Claude</download> e adicione esse ZIP ao Claude (<how>como adicionar uma skill</how>).",
+  "help.skill.title": "Skill de análise para assistentes de IA",
+  "help.skill.about":
+    "O mesmo guia também existe como skill, para que um assistente o tenha à mão mesmo quando receber só o CSV. No Claude Code, Codex, Cursor e outros agentes de programação, adicione-a com este comando (requer Node.js):",
+  "help.skill.copy": "Copiar",
+  "help.skill.copied": "Copiado",
+  "help.skill.more":
+    "<source>Leia o SKILL.md no GitHub</source>. Para o Claude na web ou no aplicativo, <download>baixe a skill do Claude</download> e adicione esse ZIP ao Claude (<how>como adicionar uma skill</how>).",
 
   "help.meters.title": "Medidores compatíveis",
   "help.meters.meter": "Medidor",

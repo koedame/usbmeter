@@ -13,6 +13,7 @@ export const en = {
   "top.connect": "Connect to meter",
   "top.demo": "Try the demo",
   "top.disconnect": "Disconnect",
+  "top.skill": "AI skill",
   "top.help": "Help",
   "top.language": "Language",
 
@@ -108,8 +109,13 @@ export const en = {
   "help.ai.language":
     "The README is written in English. Ask in your own language and the assistant answers in it.",
   "help.ai.private": "The page still sends nothing anywhere. The file goes only where you put it.",
-  "help.ai.skill":
-    "For Claude there is also a skill with the same guide, so Claude has it at hand even when it gets only the CSV. <download>Download the Claude skill</download> and add that ZIP to Claude (<how>how to add a skill</how>).",
+  "help.skill.title": "Analysis skill for AI assistants",
+  "help.skill.about":
+    "The same guide is also a skill, so an assistant has it at hand even when it gets only the CSV. For Claude Code, Codex, Cursor and other coding agents, add it with this command (needs Node.js):",
+  "help.skill.copy": "Copy",
+  "help.skill.copied": "Copied",
+  "help.skill.more":
+    "<source>Read SKILL.md on GitHub</source>. For Claude on the web or in the app, <download>download the Claude skill</download> and add that ZIP to Claude (<how>how to add a skill</how>).",
 
   "help.meters.title": "Supported meters",
   "help.meters.meter": "Meter",

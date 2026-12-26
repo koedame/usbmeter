@@ -4,6 +4,8 @@ Live readings from your Bluetooth USB tester, in the browser. Voltage, current, 
 temperature and the USB data lines each get a graph on the same time axis. Download the recording
 as CSV, or as a ZIP made for AI assistants. There is nothing to install and no account.
 
+Skill for AI assistants that analyses a recording: `npx skills add koedame/usbmeter` ([SKILL.md](https://github.com/koedame/usbmeter/blob/main/skills/usbmeter-analysis/SKILL.md)).
+
 This is the Markdown version of the page at https://usbmeter.koeda.me/. The page itself is an
 interactive tool: it connects to the meter over Web Bluetooth and needs Chrome or Edge.
 

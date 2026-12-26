@@ -7,6 +7,7 @@ export const it: Messages = {
   "top.connect": "Connetti il tester",
   "top.demo": "Prova la demo",
   "top.disconnect": "Disconnetti",
+  "top.skill": "Skill IA",
   "top.help": "Guida",
   "top.language": "Lingua",
 
@@ -104,8 +105,13 @@ export const it: Messages = {
     "Il README è in inglese. Chiedi nella tua lingua e l’assistente risponderà nella stessa lingua.",
   "help.ai.private":
     "La pagina continua a non inviare nulla da nessuna parte. Il file va solo dove lo metti tu.",
-  "help.ai.skill":
-    "Per Claude c’è anche una skill con la stessa guida, così Claude ce l’ha a portata di mano anche quando riceve solo il CSV. <download>Scarica la skill per Claude</download> e aggiungi quello ZIP a Claude (<how>come aggiungere una skill</how>).",
+  "help.skill.title": "Skill di analisi per assistenti IA",
+  "help.skill.about":
+    "La stessa guida è disponibile anche come skill, così un assistente ce l’ha a portata di mano anche quando riceve solo il CSV. In Claude Code, Codex, Cursor e altri agenti di programmazione, aggiungila con questo comando (richiede Node.js):",
+  "help.skill.copy": "Copia",
+  "help.skill.copied": "Copiato",
+  "help.skill.more":
+    "<source>Leggi SKILL.md su GitHub</source>. Per Claude sul web o nell’app, <download>scarica la skill per Claude</download> e aggiungi quello ZIP a Claude (<how>come aggiungere una skill</how>).",
 
   "help.meters.title": "Tester supportati",
   "help.meters.meter": "Tester",

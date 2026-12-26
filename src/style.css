@@ -829,6 +829,11 @@ a {
   .pill {
     padding-inline: 10px;
   }
+
+  /* no room for one more link; Help leads to the same section */
+  .actions .topbar__skill {
+    display: none;
+  }
 }
 
 /* The export dialog: what only the person knows about the recording, then the download */
@@ -963,6 +968,25 @@ a {
 /* an answer in several steps */
 .docs dd + dd {
   margin-top: 6px;
+}
+
+/* a command to paste into a terminal, with the button that copies it */
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.command code {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--plot);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 table {

@@ -7,6 +7,7 @@ export const ko: Messages = {
   "top.connect": "측정기 연결",
   "top.demo": "데모 보기",
   "top.disconnect": "연결 해제",
+  "top.skill": "AI 스킬",
   "top.help": "도움말",
   "top.language": "언어",
 
@@ -104,8 +105,13 @@ export const ko: Messages = {
     "README는 영어로 작성되어 있습니다. 사용하는 언어로 질문하면 어시스턴트도 그 언어로 답합니다.",
   "help.ai.private":
     "이때에도 이 페이지는 아무것도 외부로 전송하지 않습니다. 파일은 직접 보낸 곳으로만 전달됩니다.",
-  "help.ai.skill":
-    "Claude용으로는 같은 안내가 담긴 스킬도 있어서, Claude가 CSV만 받아도 이 안내를 참고할 수 있습니다. <download>Claude 스킬 다운로드</download>를 눌러 받은 ZIP 파일을 Claude에 추가하세요(<how>스킬 추가 방법</how>).",
+  "help.skill.title": "AI 어시스턴트용 분석 스킬",
+  "help.skill.about":
+    "같은 안내를 스킬로도 제공하므로, 어시스턴트가 CSV만 받아도 이 안내를 참고할 수 있습니다. Claude Code, Codex, Cursor 등의 코딩 에이전트에는 다음 명령으로 추가하세요(Node.js 필요).",
+  "help.skill.copy": "복사",
+  "help.skill.copied": "복사됨",
+  "help.skill.more":
+    "<source>GitHub에서 SKILL.md 읽기</source>. 웹이나 앱의 Claude에는 <download>Claude 스킬 다운로드</download>를 눌러 받은 ZIP 파일을 추가하세요(<how>스킬 추가 방법</how>).",
 
   "help.meters.title": "지원되는 측정기",
   "help.meters.meter": "측정기",

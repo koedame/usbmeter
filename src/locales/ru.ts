@@ -7,6 +7,7 @@ export const ru: Messages = {
   "top.connect": "Подключить тестер",
   "top.demo": "Демо",
   "top.disconnect": "Отключить",
+  "top.skill": "Навык ИИ",
   "top.help": "Справка",
   "top.language": "Язык",
 
@@ -105,8 +106,13 @@ export const ru: Messages = {
     "Файл README написан на английском. Задайте вопрос на своём языке, и ассистент ответит на нём же.",
   "help.ai.private":
     "Страница по-прежнему ничего никуда не отправляет. Файл попадёт только туда, куда вы сами его передадите.",
-  "help.ai.skill":
-    "Для Claude есть ещё и навык с тем же руководством, так что оно будет у Claude под рукой, даже если он получит только CSV-файл. <download>Скачайте навык для Claude</download> и добавьте этот ZIP-архив в Claude (<how>как добавить навык</how>).",
+  "help.skill.title": "Навык анализа для ИИ-ассистентов",
+  "help.skill.about":
+    "То же руководство доступно и как навык, так что оно будет у ассистента под рукой, даже если он получит только CSV-файл. В Claude Code, Codex, Cursor и других агентах для программирования добавьте его этой командой (нужен Node.js):",
+  "help.skill.copy": "Копировать",
+  "help.skill.copied": "Скопировано",
+  "help.skill.more":
+    "<source>Читать SKILL.md на GitHub</source>. Для Claude в браузере или в приложении <download>скачайте навык для Claude</download> и добавьте этот ZIP-архив в Claude (<how>как добавить навык</how>).",
 
   "help.meters.title": "Поддерживаемые тестеры",
   "help.meters.meter": "Тестер",

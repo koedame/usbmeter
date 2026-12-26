@@ -7,6 +7,7 @@ export const fr: Messages = {
   "top.connect": "Connecter le testeur",
   "top.demo": "Essayer la démo",
   "top.disconnect": "Déconnecter",
+  "top.skill": "Compétence IA",
   "top.help": "Aide",
   "top.language": "Langue",
 
@@ -106,8 +107,13 @@ export const fr: Messages = {
     "Le README est rédigé en anglais. Posez votre question dans votre langue et l’assistant vous répondra dans cette même langue.",
   "help.ai.private":
     "La page n’envoie toujours rien nulle part. Le fichier ne va que là où vous le déposez.",
-  "help.ai.skill":
-    "Pour Claude, il existe aussi une compétence contenant le même guide : Claude l’a ainsi sous la main même s’il ne reçoit que le CSV. <download>Téléchargez la compétence pour Claude</download>, puis ajoutez ce ZIP à Claude (<how>comment ajouter une compétence</how>).",
+  "help.skill.title": "Compétence d’analyse pour les assistants IA",
+  "help.skill.about":
+    "Le même guide existe aussi sous forme de compétence : un assistant l’a ainsi sous la main même s’il ne reçoit que le CSV. Dans Claude Code, Codex, Cursor et d’autres agents de programmation, ajoutez-la avec cette commande (Node.js requis) :",
+  "help.skill.copy": "Copier",
+  "help.skill.copied": "Copié",
+  "help.skill.more":
+    "<source>Lire SKILL.md sur GitHub</source>. Pour Claude sur le web ou dans l’application, <download>téléchargez la compétence pour Claude</download>, puis ajoutez ce ZIP à Claude (<how>comment ajouter une compétence</how>).",
 
   "help.meters.title": "Testeurs compatibles",
   "help.meters.meter": "Testeur",
