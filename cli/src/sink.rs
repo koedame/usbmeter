@@ -134,10 +134,31 @@ mod tests {
         parse_report(&frame).unwrap()
     }
 
-    fn temp(name: &str) -> String {
+    struct TempPath(String);
+
+    impl Drop for TempPath {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+
+    impl std::ops::Deref for TempPath {
+        type Target = str;
+        fn deref(&self) -> &str {
+            &self.0
+        }
+    }
+
+    impl AsRef<std::path::Path> for TempPath {
+        fn as_ref(&self) -> &std::path::Path {
+            std::path::Path::new(&self.0)
+        }
+    }
+
+    fn temp(name: &str) -> TempPath {
         let dir = std::env::temp_dir().join(format!("usbmeter-test-{}-{name}", std::process::id()));
         let _ = std::fs::remove_file(&dir);
-        dir.to_string_lossy().into_owned()
+        TempPath(dir.to_string_lossy().into_owned())
     }
 
     #[test]
@@ -151,7 +172,6 @@ mod tests {
         assert_eq!(lines.len(), 2);
         assert!(text.ends_with('\n'));
         assert!(lines[1].contains(",0.00,2.29,"), "{}", lines[1]);
-        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]
@@ -168,7 +188,6 @@ mod tests {
         let text = std::fs::read_to_string(&path).unwrap();
         assert_eq!(text.lines().count(), 3);
         assert_eq!(text.matches("time,elapsed_s").count(), 1);
-        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]
@@ -186,7 +205,6 @@ mod tests {
         let text = std::fs::read_to_string(&path).unwrap();
         assert_eq!(text.lines().count(), 3);
         assert!(text.ends_with('\n'));
-        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]
@@ -197,7 +215,6 @@ mod tests {
         let text = std::fs::read_to_string(&path).unwrap();
         assert_eq!(text.lines().next(), Some(csv::HEADER));
         assert_eq!(text.lines().count(), 2);
-        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]
@@ -207,7 +224,6 @@ mod tests {
         let error = Sink::create(&path, false).err().unwrap();
         assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "kept");
-        std::fs::remove_file(&path).unwrap();
     }
 
     #[cfg(unix)]
@@ -220,8 +236,6 @@ mod tests {
         let error = Sink::create(&path, false).err().unwrap();
         assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "kept");
-        std::fs::remove_file(&path).unwrap();
-        std::fs::remove_file(&target).unwrap();
     }
 
     #[test]
@@ -232,6 +246,5 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap().lines().count(), 2);
         sink.record(&reading()).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap().lines().count(), 3);
-        std::fs::remove_file(&path).unwrap();
     }
 }
