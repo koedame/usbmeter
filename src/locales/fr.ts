@@ -39,6 +39,8 @@ export const fr: Messages = {
 
   "hint.notListed":
     "Le testeur n’est pas dans la liste ? <b>Débranchez-le, rebranchez-le, puis sélectionnez de nouveau « Connecter le testeur » sans attendre.</b> Certains testeurs ne restent détectables que quelques instants après leur mise sous tension. Toujours introuvable ? <all>Afficher tous les appareils Bluetooth</all>",
+  "note.dropped":
+    "Seules les 100 000 dernières lignes sont conservées. Les plus anciennes, celles du début de cet enregistrement, ont été supprimées.",
   "note.checksum":
     "Ce testeur n’utilise pas la somme de contrôle ATorch : les mesures sont donc affichées sans vérification de la somme de contrôle.",
   "note.unsupported":

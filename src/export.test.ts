@@ -207,6 +207,24 @@ describe("recordingReadme", () => {
     );
   });
 
+  it("when the page connected more than once, the README says when each later connection starts and that counters are compared only within one", () => {
+    const history = new History();
+    for (const second of [0, 1])
+      history.add(usb(second), new Date(Date.UTC(2026, 9, 12, 1, 0, second)));
+    history.newConnection();
+    for (const second of [60, 61])
+      history.add({ ...usb(second), energyWh: 500 }, new Date(Date.UTC(2026, 9, 12, 1, 0, second)));
+    const text = recordingReadme(history.window(undefined), details);
+    expect(text).toContain(
+      "| Connections | 2. New connections begin at 2026-10-12T01:01:00.000Z. Each may be another meter, so compare the meter's counters only within one connection. |",
+    );
+    expect(text).toContain("| Energy (Wh) | 0.005 |");
+  });
+
+  it("when the page connected only once, the README has no row about connections", () => {
+    expect(readme()).not.toContain("| Connections |");
+  });
+
   it("when another meter was connected during the recording, the README names both in order", () => {
     const text = readme({ meterNames: ["UC96_BLE", "UD18-BLE"] });
     expect(text).toContain(

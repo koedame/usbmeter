@@ -37,6 +37,8 @@ export const it: Messages = {
 
   "hint.notListed":
     "Il tester non è nell’elenco? <b>Scollegalo, ricollegalo e subito dopo scegli di nuovo “Connetti il tester”.</b> Alcuni tester sono rilevabili solo per poco tempo dopo essere stati alimentati. Ancora niente? <all>Mostra tutti i dispositivi Bluetooth</all>",
+  "note.dropped":
+    "Vengono conservate solo le ultime 100.000 righe. Le più vecchie, dell'inizio di questa registrazione, sono state scartate.",
   "note.checksum":
     "Questo tester non usa il checksum ATorch, quindi le letture sono mostrate senza verifica del checksum.",
   "note.unsupported":

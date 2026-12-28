@@ -6,12 +6,15 @@ export interface Sample {
   /** wall-clock time, for the CSV */
   at: Date;
   reading: Reading;
+  connection: number;
 }
 
-/** The last `limit` samples of a connection. Older ones are dropped, so memory stays bounded. */
+/** The last `limit` samples of a recording. Older ones are dropped, so memory stays bounded. */
 export class History {
   private samples: Sample[] = [];
   private origin: number | undefined;
+  private connection = 0;
+  private trimmed = false;
 
   private readonly limit: number;
 
@@ -21,13 +24,26 @@ export class History {
 
   add(reading: Reading, now = new Date()): void {
     this.origin ??= now.getTime();
-    this.samples.push({ t: now.getTime() - this.origin, at: now, reading });
-    if (this.samples.length > this.limit) this.samples.shift();
+    const t = now.getTime() - this.origin;
+    this.samples.push({ t, at: now, reading, connection: this.connection });
+    if (this.samples.length > this.limit) {
+      this.samples.shift();
+      this.trimmed = true;
+    }
+  }
+
+  newConnection(): void {
+    this.connection += 1;
+  }
+
+  get dropped(): boolean {
+    return this.trimmed;
   }
 
   clear(): void {
     this.samples = [];
     this.origin = undefined;
+    this.trimmed = false;
   }
 
   get length(): number {
