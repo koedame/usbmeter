@@ -26,6 +26,37 @@ describe("History", () => {
     expect(history.window(undefined).map((s) => s.reading.power)).toEqual([2, 3, 4]);
   });
 
+  it("when the rows just fill the limit, says that nothing has been dropped", () => {
+    const history = new History(3);
+    for (let i = 0; i < 3; i++) history.add(reading(i), at(i));
+    expect(history.dropped).toBe(false);
+  });
+
+  it("when a sample beyond the limit drops the oldest one, says so", () => {
+    const history = new History(3);
+    for (let i = 0; i < 4; i++) history.add(reading(i), at(i));
+    expect(history.dropped).toBe(true);
+  });
+
+  it("when cleared after samples were dropped, says that nothing has been dropped", () => {
+    const history = new History(3);
+    for (let i = 0; i < 4; i++) history.add(reading(i), at(i));
+    history.clear();
+    history.add(reading(1), at(9));
+    expect(history.dropped).toBe(false);
+  });
+
+  it("when a new connection starts, the samples after it are told apart from the ones before", () => {
+    const history = new History();
+    history.add(reading(1), at(0));
+    history.newConnection();
+    history.add(reading(2), at(1));
+    history.add(reading(3), at(2));
+    const [first, second, third] = history.window(undefined).map((s) => s.connection);
+    expect(second).not.toBe(first);
+    expect(third).toBe(second);
+  });
+
   it("when a time window is asked for, returns only the samples inside it", () => {
     const history = new History();
     for (let i = 0; i <= 100; i++) history.add(reading(i), at(i));

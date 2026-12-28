@@ -35,6 +35,7 @@ export const zhHans: Messages = {
 
   "hint.notListed":
     "列表中没有测试仪？<b>请将它拔下再重新插上，然后立即再次点击“连接测试仪”。</b>有些测试仪只有在通电后的短时间内才能被发现。仍然找不到？<all>显示所有蓝牙设备</all>",
+  "note.dropped": "只保留最新的 100,000 行。本次记录开头的最早数据已被丢弃。",
   "note.checksum": "此测试仪未使用 ATorch 校验和，因此显示的读数未经校验和验证。",
   "note.unsupported":
     "此浏览器无法与蓝牙设备通信。请在电脑或 Android 手机上使用 Chrome 或 Edge；在 Linux 上，Chrome 需要先开启一项设置（参见“帮助”）。演示在任何浏览器中都能使用。",

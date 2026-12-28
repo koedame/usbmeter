@@ -29,6 +29,7 @@ const ui = {
   pill: element("pill"),
   status: element("status"),
   checksumNote: element("checksum-note"),
+  droppedNote: element("dropped-note"),
   unsupported: element("unsupported"),
   connect: element<HTMLButtonElement>("connect"),
   connectAny: element<HTMLButtonElement>("connect-any"),
@@ -159,6 +160,7 @@ function windowMs(): number | undefined {
 function redrawChart(): void {
   const range = windowMs();
   dashboard.showHistory(history.window(range), range);
+  ui.droppedNote.hidden = !history.dropped;
 }
 
 function onChunk(mine: Session, chunk: Uint8Array): void {
@@ -183,6 +185,7 @@ function begin(source: Source, stop: () => void = () => {}): Session {
     for (const id of ["capacity", "energy", "duration"]) setText(id, "–");
     redrawChart();
   }
+  history.newConnection();
   lastSource = source;
   session = { source, stream: new ReportStream(), meterName: undefined, stop };
   return session;
@@ -239,6 +242,8 @@ async function connect(anyDevice = false): Promise<void> {
 }
 
 function startDemoMode(): void {
+  const measured = lastSource === "meter" && history.length > 0;
+  if (measured && !window.confirm(t("action.clearConfirm"))) return;
   const mine = begin("demo");
   mine.stop = startDemo((chunk) => onChunk(mine, chunk));
   setState("demo", () => t("status.demo"));

@@ -42,6 +42,8 @@ export const en = {
 
   "hint.notListed":
     "Meter not in the list? <b>Unplug it, plug it back in and choose Connect again right away.</b> Some meters can only be found shortly after they get power. Still missing? <all>Show all Bluetooth devices</all>",
+  "note.dropped":
+    "Only the latest 100,000 rows are kept. The oldest ones, from the start of this recording, have been dropped.",
   "note.checksum":
     "This meter does not use the ATorch checksum, so readings are shown without checksum verification.",
   "note.unsupported":

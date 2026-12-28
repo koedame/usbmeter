@@ -37,6 +37,8 @@ export const ptBR: Messages = {
 
   "hint.notListed":
     "O medidor não aparece na lista? <b>Retire-o da porta USB, recoloque-o e volte a selecionar “Conectar ao medidor” imediatamente.</b> Alguns medidores só podem ser encontrados logo depois de receberem energia. Ainda não aparece? <all>Mostrar todos os dispositivos Bluetooth</all>",
+  "note.dropped":
+    "Só as 100.000 linhas mais recentes são mantidas. As mais antigas, do início deste registro, foram descartadas.",
   "note.checksum":
     "Este medidor não usa o checksum da ATorch, por isso as leituras são mostradas sem verificação de checksum.",
   "note.unsupported":

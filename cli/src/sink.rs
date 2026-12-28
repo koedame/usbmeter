@@ -9,11 +9,14 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 pub struct Sink {
     out: Box<dyn Write + Send>,
-    started: Option<Instant>,
+    began_ms: Option<u64>,
+    started: Option<(Instant, u64)>,
     /// show the latest reading on one line of the terminal
     live: bool,
     live_width: usize,
 }
+
+const HEAD_BYTES: u64 = 64 * 1024;
 
 pub fn now_ms() -> u64 {
     SystemTime::now()
@@ -26,6 +29,7 @@ impl Sink {
     /// when the file is new or empty. A file that was cut in the middle of a row gets a newline
     /// first, so the new rows start on a line of their own.
     pub fn open(path: &str, live: bool) -> io::Result<Self> {
+        let mut began_ms = None;
         let out: Box<dyn Write + Send> = if path == "-" {
             let mut out: Box<dyn Write + Send> = Box::new(io::stdout());
             out.write_all(format!("{}\n", csv::HEADER).as_bytes())?;
@@ -43,6 +47,12 @@ impl Sink {
                 text.push_str(csv::HEADER);
                 text.push('\n');
             } else {
+                let mut head = Vec::new();
+                file.seek(SeekFrom::Start(0))?;
+                (&mut file).take(HEAD_BYTES).read_to_end(&mut head)?;
+                began_ms = String::from_utf8_lossy(&head)
+                    .lines()
+                    .find_map(csv::began_ms);
                 let mut last = [0u8; 1];
                 file.seek(SeekFrom::End(-1))?;
                 file.read_exact(&mut last)?;
@@ -54,7 +64,10 @@ impl Sink {
             file.flush()?;
             Box::new(file)
         };
-        Ok(Self::new(out, live))
+        Ok(Self {
+            began_ms,
+            ..Self::new(out, live)
+        })
     }
 
     pub fn create(path: &str, live: bool) -> io::Result<Self> {
@@ -67,6 +80,7 @@ impl Sink {
     pub fn new(out: Box<dyn Write + Send>, live: bool) -> Self {
         Self {
             out,
+            began_ms: None,
             started: None,
             live,
             live_width: 0,
@@ -76,9 +90,13 @@ impl Sink {
     /// Writes one row for a reading that arrived now
     pub fn record(&mut self, reading: &Reading) -> io::Result<()> {
         let now = Instant::now();
-        let started = *self.started.get_or_insert(now);
-        let elapsed_ms = now.duration_since(started).as_millis() as u64;
-        let row = csv::row(now_ms(), elapsed_ms, reading);
+        let at_ms = now_ms();
+        let began_ms = self.began_ms;
+        let (started, before_ms) = *self
+            .started
+            .get_or_insert_with(|| (now, began_ms.map_or(0, |began| at_ms.saturating_sub(began))));
+        let elapsed_ms = before_ms + now.duration_since(started).as_millis() as u64;
+        let row = csv::row(at_ms, elapsed_ms, reading);
         self.out.write_all(row.as_bytes())?;
         self.out.flush()?;
         if self.live {
@@ -188,6 +206,44 @@ mod tests {
         let text = std::fs::read_to_string(&path).unwrap();
         assert_eq!(text.lines().count(), 3);
         assert_eq!(text.matches("time,elapsed_s").count(), 1);
+    }
+
+    fn elapsed_of_the_last_row(path: &str) -> f64 {
+        let text = std::fs::read_to_string(path).unwrap();
+        let last = text.lines().last().unwrap();
+        last.split(',').nth(1).unwrap().parse().unwrap()
+    }
+
+    #[test]
+    fn when_the_file_already_has_rows_counts_elapsed_time_from_its_first_row() {
+        let path = temp("elapsed");
+        let an_hour_ago = csv::iso_time(now_ms() - 3_600_000);
+        let just_now = csv::iso_time(now_ms());
+        std::fs::write(
+            &path,
+            format!(
+                "{}\n{an_hour_ago},100.00,5,1,5,,,25,,,,\n{just_now},3700.00,5,1,5,,,25,,,,\n",
+                csv::HEADER
+            ),
+        )
+        .unwrap();
+        Sink::open(&path, false)
+            .unwrap()
+            .record(&reading())
+            .unwrap();
+        let elapsed = elapsed_of_the_last_row(&path);
+        assert!((3700.0..3760.0).contains(&elapsed), "{elapsed}");
+    }
+
+    #[test]
+    fn when_the_file_has_no_row_that_can_be_read_counts_elapsed_time_from_zero() {
+        let path = temp("unreadable");
+        std::fs::write(&path, format!("{}\nnot a row\n", csv::HEADER)).unwrap();
+        Sink::open(&path, false)
+            .unwrap()
+            .record(&reading())
+            .unwrap();
+        assert_eq!(elapsed_of_the_last_row(&path), 0.0);
     }
 
     #[test]

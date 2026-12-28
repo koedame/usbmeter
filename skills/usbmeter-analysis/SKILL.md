@@ -65,12 +65,16 @@ the quantity.
 - **The counters are the meter's own.** `energy_wh` and `capacity_ah` keep counting across
   recordings until someone resets them on the meter, so use differences between rows, never
   the absolute value. A counter that goes back was reset. For a total over the whole recording
-  prefer the counter difference when there is one; for a part of the recording, or when the
-  counter was reset or its step is too coarse, add up `power_w` (or `current_a`) times the time
-  between rows.
+  prefer the counter difference when there is one; when `README.md` has a "Connections" row,
+  take it within each connection and add those up, because another meter may have been
+  connected. Without `README.md` the CSV does not say which meter a row came from, so do not
+  take a difference across a jump in `time` unless you know the meter is the same. For a part
+  of the recording, or when the counter was reset or its step is too coarse, add up `power_w`
+  (or `current_a`) times the time between rows.
 - **Pauses.** A jump in `time` means rows are missing, because Bluetooth dropped or the page
   was disconnected for a while. A meter that stayed powered kept counting meanwhile, so the
-  counters cover a pause while the rows do not.
+  difference between its counters before and after the jump covers the pause while the rows do
+  not. Use that difference only when you know the same meter is on both sides.
 - **Temperature** is the inside of the meter, which warms with the current through it. It is a
   trend, not the temperature of the charger, the cable or the battery.
 - **Only what flows through the meter is measured.** A charger rated 65 W shows 18 W when the
