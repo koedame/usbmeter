@@ -36,6 +36,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { chromium } from "playwright";
 import { CONNECT_TIMEOUT_MS } from "../src/bluetooth.ts";
 import { LOCALES, segments } from "../src/i18n.ts";
+import { encodeReport } from "../src/protocol.ts";
 
 const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
 const OUT = fileURLToPath(new URL("../screenshots/", import.meta.url));
@@ -225,9 +226,13 @@ const server = createServer(async (request, response) => {
  * `window.pickerListed`, and "picks" the meter when it is in the list (cancels otherwise).
  */
 function installFakeBluetooth({ frames, meterName, meterServices, silent = false }) {
-  const bytes = frames.map((hex) =>
-    Uint8Array.from(hex.match(/../g).map((b) => Number.parseInt(b, 16))),
-  );
+  const decode = (list) =>
+    list.map((hex) => Uint8Array.from(hex.match(/../g).map((b) => Number.parseInt(b, 16))));
+  let bytes = decode(frames);
+  window.swapMeter = (next) => {
+    bytes = decode(next);
+  };
+  let sending;
   const characteristic = {
     uuid: "0000ffe1-0000-1000-8000-00805f9b34fb",
     properties: { notify: true },
@@ -235,6 +240,9 @@ function installFakeBluetooth({ frames, meterName, meterServices, silent = false
     listeners: [],
     addEventListener(type, listener) {
       if (type === "characteristicvaluechanged") this.listeners.push(listener);
+    },
+    removeEventListener(_type, listener) {
+      this.listeners = this.listeners.filter((added) => added !== listener);
     },
     async startNotifications() {
       let i = 0;
@@ -246,7 +254,8 @@ function installFakeBluetooth({ frames, meterName, meterServices, silent = false
         }
       };
       send();
-      setInterval(send, 1000);
+      clearInterval(sending);
+      sending = setInterval(send, 1000);
     },
   };
   const service = {
@@ -780,6 +789,105 @@ function inspectRoom() {
     fail(`leaving a page with a recording asked ${JSON.stringify(asked)}`);
   if (await page.getByRole("button", { name: "Download CSV" }).isEnabled())
     fail("the page still holds a recording after it was left");
+  await page.close();
+}
+
+{
+  const { page, fail } = await openPage("two meters and the demo", "en-US", LAPTOP, "light");
+  const en = LOCALES.find(({ tag }) => tag === "en").messages;
+  const asked = [];
+  let answer = false;
+  page.on("dialog", (dialog) => {
+    asked.push([dialog.type(), dialog.message()]);
+    void (answer ? dialog.accept() : dialog.dismiss());
+  });
+  const counterFrom = (start) =>
+    Array.from({ length: 30 }, (_, second) =>
+      Buffer.from(
+        encodeReport({
+          kind: "usb",
+          voltage: 5,
+          current: 1,
+          power: 5,
+          energyWh: start + second * 0.01,
+          capacityAh: start / 5 + second * 0.002,
+          temperatureC: 25,
+          durationSec: second,
+          backlightSec: 30,
+          checksumOk: true,
+        }),
+      ).toString("hex"),
+    );
+  await page.addInitScript(installFakeBluetooth, {
+    frames: counterFrom(3),
+    meterName: "UC96_BLE",
+    meterServices: [0xffe0],
+  });
+  await page.goto(`http://127.0.0.1:${port}/`);
+  const record = async () => {
+    await page.getByRole("button", { name: "Connect to meter" }).click();
+    await page.getByRole("button", { name: "Disconnect" }).waitFor();
+    await page.waitForTimeout(2500);
+    await page.getByRole("button", { name: "Disconnect" }).click();
+  };
+  const downloaded = async (click) => {
+    const [file] = await Promise.all([page.waitForEvent("download"), click()]);
+    return readFile(await file.path());
+  };
+  const csv = async () => String(await downloaded(() => page.locator("#csv").click()));
+  await record();
+  await page.evaluate((frames) => window.swapMeter(frames), counterFrom(500));
+  await record();
+
+  await page.locator("#ai-export").click();
+  const archive = await downloaded(() => page.locator("#export-download").click());
+  const readme = strFromU8(unzipSync(archive)["README.md"]);
+  const counted = readme.match(/\| Energy \(Wh\) \| ([^|]*) \|/)?.[1];
+  if (!(Number(counted) > 0 && Number(counted) < 1))
+    fail(`with two meters in one recording the counted energy is ${counted} Wh`);
+  if (!readme.includes("| Connections | 2. "))
+    fail("the README of the export does not say that the page connected twice");
+
+  const measured = await csv();
+  await page.getByRole("button", { name: "Try the demo" }).click(); // answered with "no"
+  if (JSON.stringify(asked) !== JSON.stringify([["confirm", en["action.clearConfirm"]]]))
+    fail(`the demo asked ${JSON.stringify(asked)} before replacing a measurement`);
+  if ((await page.locator("#pill").textContent()).trim() === en["pill.demo"])
+    fail("the demo started although the question was refused");
+  if ((await csv()) !== measured) fail("refusing the demo changed the recording");
+  answer = true;
+  const demo = page.getByRole("button", { name: "Try the demo" });
+  if (await demo.isVisible()) await demo.click();
+  if ((await page.locator("#pill").textContent()).trim() !== en["pill.demo"])
+    fail("the demo did not start after the question was accepted");
+  console.log(`two meters  counted=${counted} Wh, asked ${asked.length} times before the demo`);
+  await page.close();
+}
+
+{
+  const { page, fail } = await openPage("rows over the limit", "en-US", LAPTOP, "light");
+  let lowered = false;
+  await page.route("**/assets/*.js", async (route) => {
+    const response = await route.fetch();
+    const script = await response.text();
+    const limited = script.replace(/constructor\((\w+)=1e5\)/, "constructor($1=3)");
+    lowered ||= limited !== script;
+    await route.fulfill({ response, body: limited });
+  });
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.addInitScript(installFakeBluetooth, {
+    frames: J7C_FRAMES,
+    meterName: "UC96_BLE",
+    meterServices: [0xffe0],
+  });
+  await page.goto(`http://127.0.0.1:${port}/`);
+  if (!lowered) fail("the row limit was not found in the built script");
+  const note = page.locator("#dropped-note");
+  await page.getByRole("button", { name: "Connect to meter" }).click();
+  if (await note.isVisible()) fail("the page says rows were dropped before reaching the limit");
+  await note.waitFor({ timeout: 8000 }).catch(() => fail("dropping rows is not said on the page"));
+  await page.getByRole("button", { name: "Clear" }).click();
+  if (await note.isVisible()) fail("the page still says rows were dropped after Clear");
   await page.close();
 }
 

@@ -35,6 +35,7 @@ export const zhHant: Messages = {
 
   "hint.notListed":
     "清單中沒有你的測試儀？<b>請將它拔下再重新插上，然後立刻再按一下「連線到測試儀」。</b>有些測試儀只有在剛通電後的短時間內才找得到。還是沒出現？<all>顯示所有藍牙裝置</all>",
+  "note.dropped": "只保留最新的 100,000 列。本次記錄開頭的最早資料已被捨棄。",
   "note.checksum": "這台測試儀不使用 ATorch 的總和檢查碼，因此顯示的讀數未經總和檢查碼驗證。",
   "note.unsupported":
     "這個瀏覽器無法與藍牙裝置通訊。請在電腦或 Android 手機上使用 Chrome 或 Edge；在 Linux 上，Chrome 需要先開啟一項設定（請參閱「說明」）。示範模式在任何瀏覽器上都能使用。",

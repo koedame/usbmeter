@@ -61,6 +61,26 @@ pub fn iso_time(at_ms: u64) -> String {
     )
 }
 
+pub fn began_ms(row: &str) -> Option<u64> {
+    let mut columns = row.split(',');
+    let at_ms = parse_iso_time(columns.next()?)?;
+    let elapsed_s: f64 = columns.next()?.parse().ok()?;
+    columns.next()?;
+    at_ms.checked_sub((elapsed_s * 1000.0) as u64)
+}
+
+fn parse_iso_time(text: &str) -> Option<u64> {
+    let field = |from: usize, to: usize| text.get(from..to)?.parse::<u16>().ok().map(u64::from);
+    let (year, month, day) = (field(0, 4)?, field(5, 7)?, field(8, 10)?);
+    let in_day = field(11, 13)? * 3600 + field(14, 16)? * 60 + field(17, 19)?;
+    let year = year.checked_sub(u64::from(month <= 2))?;
+    let day_of_year = (153 * ((month + 9) % 12) + 2) / 5 + day.checked_sub(1)?;
+    let days =
+        (year * 365 + year / 4 - year / 100 + year / 400 + day_of_year).checked_sub(719_468)?;
+    let at_ms = (days * 86_400 + in_day) * 1000 + field(20, 23)?;
+    (iso_time(at_ms) == text).then_some(at_ms)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -76,6 +96,42 @@ mod tests {
         assert_eq!(iso_time(1_709_251_199_999), "2024-02-29T23:59:59.999Z");
         // 2026-11-19T05:46:23.123Z
         assert_eq!(iso_time(1_795_067_183_123), "2026-11-19T05:46:23.123Z");
+    }
+
+    #[test]
+    fn when_a_written_time_is_read_back_gives_the_same_instant() {
+        for at_ms in [
+            0,
+            1_709_251_199_999,
+            1_767_225_599_999,
+            1_767_225_600_000,
+            1_795_067_183_123,
+        ] {
+            assert_eq!(parse_iso_time(&iso_time(at_ms)), Some(at_ms));
+        }
+    }
+
+    #[test]
+    fn when_a_row_is_read_gives_the_time_its_elapsed_time_counts_from() {
+        assert_eq!(
+            began_ms("1970-01-01T00:01:00.500Z,10.25,5,1,5"),
+            Some(50_250)
+        );
+    }
+
+    #[test]
+    fn when_a_line_is_not_a_whole_row_gives_no_start_time() {
+        for line in [
+            HEADER,
+            "",
+            "2026-01-01T00:00:00.000Z,12",
+            "2026-13-01T00:00:00.000Z,0.00,5",
+            "2026-02-30T00:00:00.000Z,0.00,5",
+            "2026-01-01 00:00:00,0.00,5",
+            "0000-01-01T00:00:00.000Z,0.00,5",
+        ] {
+            assert_eq!(began_ms(line), None, "{line}");
+        }
     }
 
     #[test]

@@ -19,12 +19,13 @@ const usb = (fields: Partial<Reading>): Reading => ({
   ...fields,
 });
 
-/** One sample per entry: [seconds since the start, reading] */
-function recording(rows: [number, Reading][]): Sample[] {
-  return rows.map(([second, reading]) => ({
+/** One sample per entry: [seconds since the start, reading, connection the row came from] */
+function recording(rows: [number, Reading, number?][]): Sample[] {
+  return rows.map(([second, reading, connection = 0]) => ({
     t: second * 1000,
     at: new Date(Date.UTC(2026, 0, 1, 0, 0, second)),
     reading,
+    connection,
   }));
 }
 
@@ -116,6 +117,31 @@ describe("summarize", () => {
     );
     expect(summary?.energyWh.counted).toBeCloseTo(1.25);
     expect(summary?.chargeAh.counted).toBeCloseTo(0.25);
+  });
+
+  it("when a second meter is connected during the recording, the counted totals add up what each connection counted and leave out the difference between the two meters", () => {
+    const summary = summarize(
+      recording([
+        [0, usb({ energyWh: 3, capacityAh: 0.5 }), 1],
+        [1, usb({ energyWh: 4, capacityAh: 0.7 }), 1],
+        [60, usb({ energyWh: 500, capacityAh: 100 }), 2],
+        [61, usb({ energyWh: 501, capacityAh: 100.2 }), 2],
+      ]),
+    );
+    expect(summary?.energyWh.counted).toBeCloseTo(2);
+    expect(summary?.chargeAh.counted).toBeCloseTo(0.4);
+  });
+
+  it("when the meter of a later connection has a lower counter, that is not read as a reset", () => {
+    const summary = summarize(
+      recording([
+        [0, usb({ energyWh: 500 }), 1],
+        [1, usb({ energyWh: 501 }), 1],
+        [60, usb({ energyWh: 3 }), 2],
+        [61, usb({ energyWh: 4 }), 2],
+      ]),
+    );
+    expect(summary?.energyWh.counted).toBeCloseTo(2);
   });
 
   it("when a counter of the meter goes back, it was reset, and the summary says so instead of a counted total", () => {

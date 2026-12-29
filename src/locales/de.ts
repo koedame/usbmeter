@@ -40,6 +40,8 @@ export const de: Messages = {
 
   "hint.notListed":
     "Messgerät nicht in der Liste? <b>Ziehen Sie es ab, stecken Sie es wieder ein und wählen Sie sofort erneut „Messgerät verbinden“.</b> Manche Messgeräte lassen sich nur finden, kurz nachdem sie Strom bekommen haben. Fehlt es immer noch? <all>Alle Bluetooth-Geräte anzeigen</all>",
+  "note.dropped":
+    "Nur die neuesten 100.000 Zeilen werden behalten. Die ältesten, vom Anfang dieser Aufzeichnung, wurden verworfen.",
   "note.checksum":
     "Dieses Messgerät verwendet nicht die ATorch-Prüfsumme, daher werden die Messwerte angezeigt, ohne dass die Prüfsumme überprüft wird.",
   "note.unsupported":

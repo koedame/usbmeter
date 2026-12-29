@@ -5,7 +5,7 @@ mod sink;
 
 use btleplug::api::{CentralEvent, Peripheral as _};
 use clap::{Parser, Subcommand};
-use futures::{FutureExt, StreamExt};
+use futures::{FutureExt, Stream, StreamExt};
 use meter::{Events, Found};
 use sink::Sink;
 use std::collections::HashSet;
@@ -13,7 +13,7 @@ use std::io::{ErrorKind, IsTerminal};
 use std::process::ExitCode;
 use std::time::Duration;
 use tokio::sync::watch;
-use tokio::time::{sleep, timeout};
+use tokio::time::{sleep, sleep_until, timeout, Instant};
 
 /// Records the readings of a Bluetooth USB / DC / AC meter (J7-C, ATorch UD18 and look-alikes)
 /// to a CSV file. It makes no network connections.
@@ -48,7 +48,7 @@ enum Command {
     },
 }
 
-/// A meter that streams a report every second and is silent this long has lost the link
+/// A meter that streams a report every second and gives no reading this long has lost the link
 const SILENCE: Duration = Duration::from_secs(10);
 /// How long to wait for a meter that is gone to be heard again before trying to connect anyway
 const RETRY: Duration = Duration::from_secs(10);
@@ -320,32 +320,113 @@ async fn stream(
     sink: &mut Sink,
     shutdown: &mut watch::Receiver<bool>,
 ) -> meter::Result<Ended> {
-    let Ok(mut notifications) = meter::notifications(link).await else {
+    let Ok(notifications) = meter::notifications(link).await else {
         return Ok(Ended::Lost("the notifications could not be read"));
     };
+    // an event can be left over from an earlier link to the same meter, so ask
+    let disconnected = async |event| {
+        matches!(event, CentralEvent::DeviceDisconnected(id) if id == found.id)
+            && !link.peripheral.is_connected().await.unwrap_or(false)
+    };
+    follow(notifications, events, disconnected, sink, shutdown).await
+}
+
+async fn follow<E>(
+    mut notifications: impl Stream<Item = Vec<u8>> + Unpin,
+    mut events: impl Stream<Item = E> + Unpin,
+    disconnected: impl AsyncFn(E) -> bool,
+    sink: &mut Sink,
+    shutdown: &mut watch::Receiver<bool>,
+) -> meter::Result<Ended> {
     let mut reports = protocol::ReportStream::default();
+    let mut silent_at = Instant::now() + SILENCE;
     loop {
         tokio::select! {
             _ = shutdown.changed() => return Ok(Ended::Shutdown),
-            chunk = timeout(SILENCE, notifications.next()) => match chunk {
-                Ok(Some(bytes)) => {
+            chunk = notifications.next() => match chunk {
+                Some(bytes) => {
                     for reading in reports.push(&bytes) {
                         sink.record(&reading)?;
+                        silent_at = Instant::now() + SILENCE;
                     }
                 }
-                Ok(None) => return Ok(Ended::Lost("the link ended")),
-                Err(_) => return Ok(Ended::Lost("no report for 10 s")),
+                None => return Ok(Ended::Lost("the link ended")),
             },
+            _ = sleep_until(silent_at) => return Ok(Ended::Lost("no report for 10 s")),
             event = events.next() => match event {
-                // an event can be left over from an earlier link to the same meter, so ask
-                Some(CentralEvent::DeviceDisconnected(id))
-                    if id == found.id && !link.peripheral.is_connected().await.unwrap_or(false) =>
-                {
-                    return Ok(Ended::Lost("the meter disconnected"));
+                Some(event) => {
+                    if disconnected(event).await {
+                        return Ok(Ended::Lost("the meter disconnected"));
+                    }
                 }
-                Some(_) => {}
                 None => return Err("the Bluetooth event stream ended".into()),
             },
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::protocol::REPORT_LENGTH;
+    use futures::stream;
+
+    fn every_second<T: Clone>(item: T, times: usize) -> impl Stream<Item = T> + Unpin {
+        Box::pin(
+            stream::iter(std::iter::repeat_n(item, times))
+                .then(|item| async {
+                    sleep(Duration::from_secs(1)).await;
+                    item
+                })
+                .chain(stream::pending()),
+        )
+    }
+
+    fn report() -> Vec<u8> {
+        let mut frame = vec![0u8; REPORT_LENGTH];
+        frame[..4].copy_from_slice(&[0xff, 0x55, 0x01, 0x03]);
+        frame
+    }
+
+    async fn seconds_until_given_up(
+        notifications: impl Stream<Item = Vec<u8>> + Unpin,
+        events: impl Stream<Item = ()> + Unpin,
+    ) -> u64 {
+        let mut sink = Sink::new(Box::new(std::io::sink()), false);
+        let (_stop, mut shutdown) = watch::channel(false);
+        let began = Instant::now();
+        let follow = follow(
+            notifications,
+            events,
+            async |()| false,
+            &mut sink,
+            &mut shutdown,
+        );
+        let ended = timeout(Duration::from_secs(120), follow)
+            .await
+            .expect("the link was never given up")
+            .unwrap();
+        assert!(matches!(ended, Ended::Lost("no report for 10 s")));
+        began.elapsed().as_secs()
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn when_only_bluetooth_events_arrive_gives_the_link_up_after_the_silence() {
+        let seconds = seconds_until_given_up(stream::pending(), every_second((), 60)).await;
+        assert_eq!(seconds, 10);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn when_bytes_arrive_that_hold_no_reading_gives_the_link_up_after_the_silence() {
+        let seconds =
+            seconds_until_given_up(every_second(vec![0u8; 8], 60), stream::pending()).await;
+        assert_eq!(seconds, 10);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn when_readings_keep_arriving_keeps_the_link_until_they_stop() {
+        let seconds =
+            seconds_until_given_up(every_second(report(), 30), every_second((), 60)).await;
+        assert_eq!(seconds, 40);
     }
 }
