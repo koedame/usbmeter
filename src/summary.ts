@@ -101,15 +101,25 @@ function select(values: Float64Array, k: number): number {
   return values[k] ?? Number.NaN;
 }
 
-function counted(values: (number | undefined)[]): Total["counted"] {
-  let previous: number | undefined;
-  for (const value of values) {
+function counted(
+  samples: Sample[],
+  read: (reading: Reading) => number | undefined,
+): Total["counted"] {
+  let total = 0;
+  let connection: number | undefined;
+  let start = 0;
+  let previous = 0;
+  for (const sample of samples) {
+    const value = read(sample.reading);
     if (value === undefined) return undefined;
-    if (previous !== undefined && value < previous) return "reset";
+    if (sample.connection !== connection) {
+      total += previous - start;
+      connection = sample.connection;
+      start = value;
+    } else if (value < previous) return "reset";
     previous = value;
   }
-  const first = values[0];
-  return first === undefined || previous === undefined ? undefined : previous - first;
+  return total + previous - start;
 }
 
 /** What a recording adds up to. Returns undefined for an empty one. */
@@ -166,10 +176,10 @@ export function summarize(samples: Sample[]): Summary | undefined {
     intervalS,
     pauses,
     ranges,
-    energyWh: { integrated: energyWh, counted: counted(samples.map((s) => s.reading.energyWh)) },
+    energyWh: { integrated: energyWh, counted: counted(samples, (r) => r.energyWh) },
     chargeAh: {
       integrated: chargeAh,
-      counted: counted(samples.map((s) => s.reading.capacityAh)),
+      counted: counted(samples, (r) => r.capacityAh),
     },
   };
 }

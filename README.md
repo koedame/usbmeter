@@ -35,7 +35,9 @@ no account, no ads.
   that moment, so you can see what the voltage did when the current jumped. A level line
   follows the pointer and reads out its height on the axis.
 - **Min, average, median and max** of voltage, current, power and temperature for the last
-  minute, 10 minutes, hour or the whole recording, drawn as guide lines across each graph.
+  minute, 10 minutes, hour or the whole recording, drawn as guide lines across each graph. The
+  page keeps the latest 100,000 rows (about 28 hours at a reading a second); to record longer,
+  use the [command line](#command-line-record-without-a-browser-tab).
 - **CSV export, ready for AI analysis.** Download the recording and keep working on it in a
   spreadsheet or a script. **Export for AI** packs it into a ZIP with a README that tells
   Claude, ChatGPT or any other assistant what you measured, what every column means and how to
@@ -139,7 +141,8 @@ usbmeter record --device UC96_BLE --out -    # one meter by name or address, CSV
 ```
 
 - **One row per report, written at once.** A crash loses at most the last row, and nothing is
-  kept in memory. A file that exists is appended to (a header is written only to an empty one).
+  kept in memory. A file that exists is appended to (a header is written only to an empty one), and
+  `elapsed_s` goes on from its first row.
   Without `--out`, a new `usbmeter-<date>.csv` is made in the current directory. Times are UTC.
 - **It reconnects.** When the meter drops off, `usbmeter` waits, connects again when the meter
   advertises and goes on writing to the same file. When the link is lost and found again, a line

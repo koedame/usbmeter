@@ -37,6 +37,8 @@ export const es: Messages = {
 
   "hint.notListed":
     "¿El medidor no aparece en la lista? <b>Desenchúfalo, vuelve a enchufarlo y selecciona de inmediato “Conectar medidor” otra vez.</b> Algunos medidores solo se pueden detectar justo después de encenderse. ¿Sigue sin aparecer? <all>Mostrar todos los dispositivos Bluetooth</all>",
+  "note.dropped":
+    "Solo se conservan las últimas 100.000 filas. Las más antiguas, del principio de este registro, se han descartado.",
   "note.checksum":
     "Este medidor no usa la suma de verificación de ATorch, así que las lecturas se muestran sin comprobarla.",
   "note.unsupported":
