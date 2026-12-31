@@ -325,5 +325,5 @@ describe("median of values in an unfavourable order", () => {
     const found = median(values);
     expect(performance.now() - started).toBeLessThan(50);
     expect(found).toBe((9_999 + 10_000) / 2 / 100);
-  });
+  }, 60_000);
 });
