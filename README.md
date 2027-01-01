@@ -80,8 +80,8 @@ what it is looking at. **Export for AI** takes care of that:
 
 1. Record, then choose **Export for AI**.
 2. Pick what you measured: charging a device, a charger or power supply, a power bank or
-   battery, a cable, the power draw of a device, or an appliance on an AC meter. Add a note if
-   you like, such as "65 W charger, 1 m cable, phone starting at 20 %".
+   battery, a cable, the power draw of a device, an appliance on an AC meter, or something else.
+   Add a note if you like, such as "65 W charger, 1 m cable, phone starting at 20 %".
 3. Give the downloaded ZIP to Claude, ChatGPT or another assistant and ask your question. If it
    does not take ZIP files, unpack it and give it both files. The README in the ZIP is written
    in English whatever language the page is in; ask in your own language and the assistant
@@ -104,7 +104,9 @@ Claude has the guide at hand even when it gets only the CSV.
 
 - **Claude:** on the page, under **Help**, choose **Download the Claude skill** and add that ZIP
   as a skill ([how to add a skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude)).
-- **Claude Code:** copy the folder `skills/usbmeter-analysis` into `~/.claude/skills/`.
+- **Claude Code, Codex, Cursor and other coding agents:** `npx skills add koedame/usbmeter`
+  (needs Node.js). For Claude Code you can also copy the folder `skills/usbmeter-analysis` into
+  `~/.claude/skills/`.
 
 ## Supported meters
 
@@ -149,8 +151,8 @@ usbmeter record --device UC96_BLE --out -    # one meter by name or address, CSV
   says so on standard error. A J7-C advertises only shortly after it gets power: if it does not
   come back, unplug it and plug it in again.
 - **It stops cleanly.** Ctrl+C and SIGTERM end the program between two rows with exit code 0.
-- **On a terminal** the latest reading is shown on one line. Anything else prints nothing but
-  the recording.
+- **On a terminal** the latest reading is shown on one line. With `--out -`, standard output
+  carries only the CSV; messages such as connected and lost go to standard error.
 - **It talks to nobody but the meter.** No update check, no telemetry, no network code at all.
 
 ### Install
@@ -172,8 +174,10 @@ the computer needs a Bluetooth adapter that supports Low Energy.
 <details>
 <summary>Linux (systemd), macOS (launchd) and Windows (Task Scheduler)</summary>
 
-These examples start the recorder at login and start it again when it stops by itself. Change
-the paths and the meter name; `usbmeter scan` shows the name.
+These examples start the recorder at login; the Linux and macOS ones also start it again when
+it fails. Change the paths and the meter name; `usbmeter scan` shows the name. Put the program
+at the path you use and create the folder for the CSV first: `usbmeter` does not create
+folders.
 
 **Linux (systemd user unit).** `~/.config/systemd/user/usbmeter.service`:
 
@@ -237,6 +241,12 @@ schtasks /Delete /TN usbmeter /F
 ```
 
 Task Scheduler ends a task at once instead of asking it to stop; every row is already written.
+
+A task made this way has Task Scheduler's default limits: it is stopped after 72 hours, does
+not start on battery power and is stopped when the computer switches to it. To lift them, open
+the task in Task Scheduler (`taskschd.msc`). Clear **Stop the task if it runs longer than** on
+the Settings tab. On the Conditions tab, clear **Stop if the computer switches to battery
+power**, then **Start the task only if the computer is on AC power**.
 
 </details>
 
