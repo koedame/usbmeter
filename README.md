@@ -242,10 +242,11 @@ schtasks /Delete /TN usbmeter /F
 
 Task Scheduler ends a task at once instead of asking it to stop; every row is already written.
 
-A task made this way has Task Scheduler's default limits: it is stopped after 72 hours and does
-not start on battery power. To record longer, open the task in Task Scheduler (`taskschd.msc`)
-and clear **Stop the task if it runs longer than** on the Settings tab and **Start the task
-only if the computer is on AC power** on the Conditions tab.
+A task made this way has Task Scheduler's default limits: it is stopped after 72 hours, does
+not start on battery power and is stopped when the computer switches to it. To lift them, open
+the task in Task Scheduler (`taskschd.msc`). Clear **Stop the task if it runs longer than** on
+the Settings tab. On the Conditions tab, clear **Stop if the computer switches to battery
+power**, then **Start the task only if the computer is on AC power**.
 
 </details>
 
