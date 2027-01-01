@@ -74,7 +74,9 @@ testdata/protocol.json     frames and the values they must read as, for both par
 ```
 
 To teach the device list a new meter, add the start of its Bluetooth name to
-`METER_NAME_PREFIXES` in `src/bluetooth.ts`.
+`METER_NAME_PREFIXES` in `src/bluetooth.ts` and to `NAME_PREFIXES` in `cli/src/meter.rs`, and
+add a name that starts with it to `names` in `testdata/protocol.json`, which the tests of both
+read.
 
 To add a purpose to **Export for AI**, add it to `PURPOSES` in `src/export.ts`, name it in
 `src/locales` (`purpose.<id>`) and write a section under its English name in
